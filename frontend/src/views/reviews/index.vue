@@ -224,7 +224,7 @@ import {
   getReviews, approveReview, rejectReview, replyReview,
   blockReview, unblockReview, type ReviewParams
 } from '@/api/reviews'
-import { getProducts } from '@/api/products'
+import { getAllProducts } from '@/api/products'
 
 const loading = ref(false)
 const tableData = ref<any[]>([])
@@ -295,8 +295,7 @@ const fetchData = async () => {
 
 const fetchProducts = async () => {
   try {
-    const res: any = await getProducts({ page: 1, page_size: 1000 })
-    productOptions.value = res.items
+    productOptions.value = await getAllProducts()
   } catch (e) {
     console.error(e)
   }

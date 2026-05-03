@@ -40,6 +40,14 @@ export function getProducts(params: ProductParams) {
   })
 }
 
+export function getAllProducts(params?: Partial<ProductParams>) {
+  return request({
+    url: '/products/all',
+    method: 'get',
+    params
+  })
+}
+
 export function getProduct(id: number) {
   return request({
     url: `/products/${id}`,

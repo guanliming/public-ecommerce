@@ -15,10 +15,69 @@ from app.schemas.product import (
 router = APIRouter(prefix="/api/products", tags=["商品管理"])
 
 
+@router.get("/all", response_model=List[ProductListResponse])
+def get_all_products(
+    keyword: Optional[str] = None,
+    category_id: Optional[int] = None,
+    brand_id: Optional[int] = None,
+    is_on_sale: Optional[bool] = None,
+    db: Session = Depends(get_db)
+):
+    query = db.query(Product)
+    
+    if keyword:
+        query = query.filter(
+            or_(
+                Product.title.contains(keyword),
+                Product.description.contains(keyword)
+            )
+        )
+    
+    if category_id:
+        query = query.filter(Product.backend_category_id == category_id)
+    
+    if brand_id:
+        query = query.filter(Product.brand_id == brand_id)
+    
+    if is_on_sale is not None:
+        query = query.filter(Product.is_on_sale == is_on_sale)
+    
+    products = query.order_by(Product.created_at.desc()).all()
+    
+    items = []
+    for product in products:
+        skus = db.query(SKU).filter(SKU.product_id == product.id).all()
+        prices = [sku.price for sku in skus]
+        stock = sum(sku.stock for sku in skus)
+        min_price = min(prices) if prices else None
+        max_price = max(prices) if prices else None
+        
+        brand = db.query(Brand).filter(Brand.id == product.brand_id).first()
+        category = db.query(BackendCategory).filter(
+            BackendCategory.id == product.backend_category_id
+        ).first()
+        
+        items.append({
+            "id": product.id,
+            "title": product.title,
+            "main_image": product.main_image,
+            "brand_name": brand.name if brand else None,
+            "category_name": category.name if category else None,
+            "min_price": min_price,
+            "max_price": max_price,
+            "stock": stock,
+            "sales_count": product.sales_count,
+            "is_on_sale": product.is_on_sale,
+            "created_at": product.created_at
+        })
+    
+    return items
+
+
 @router.get("", response_model=PaginatedResponse)
 def get_products(
     page: int = Query(1, ge=1),
-    page_size: int = Query(10, ge=1, le=100),
+    page_size: int = Query(10, ge=1, le=1000),
     keyword: Optional[str] = None,
     category_id: Optional[int] = None,
     brand_id: Optional[int] = None,

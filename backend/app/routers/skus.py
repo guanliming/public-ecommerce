@@ -42,8 +42,10 @@ def get_skus(
         (page - 1) * page_size
     ).limit(page_size).all()
     
+    items = [SKUResponse.model_validate(sku) for sku in skus]
+    
     return PaginatedResponse(
-        items=skus,
+        items=items,
         total=total,
         page=page,
         page_size=page_size,

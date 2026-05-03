@@ -1,7 +1,9 @@
-from pydantic import BaseModel
-from typing import Optional, List
+from pydantic import BaseModel, Field
+from typing import Optional, List, TypeVar, Generic
 from datetime import datetime
 from decimal import Decimal
+
+T = TypeVar('T')
 
 
 class BrandBase(BaseModel):
@@ -236,8 +238,8 @@ class ProductReviewResponse(ProductReviewBase):
         from_attributes = True
 
 
-class PaginatedResponse(BaseModel):
-    items: List
+class PaginatedResponse(BaseModel, Generic[T]):
+    items: List[T]
     total: int
     page: int
     page_size: int

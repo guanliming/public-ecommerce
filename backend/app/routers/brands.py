@@ -34,8 +34,10 @@ def get_brands(
         (page - 1) * page_size
     ).limit(page_size).all()
     
+    items = [BrandResponse.model_validate(brand) for brand in brands]
+    
     return PaginatedResponse(
-        items=brands,
+        items=items,
         total=total,
         page=page,
         page_size=page_size,

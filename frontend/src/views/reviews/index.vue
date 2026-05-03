@@ -75,7 +75,7 @@
         </el-table-column>
         <el-table-column prop="rating" label="评分" width="120">
           <template #default="{ row }">
-            <el-rate v-model="row.rating" disabled text-color="#ff9900" />
+            <el-rate :model-value="row.rating" disabled text-color="#ff9900" />
           </template>
         </el-table-column>
         <el-table-column prop="content" label="评价内容" min-width="200" show-overflow-tooltip />
@@ -156,7 +156,7 @@
           {{ currentReview?.is_anonymous ? '匿名用户' : currentReview?.user_name }}
         </el-descriptions-item>
         <el-descriptions-item label="评分">
-          <el-rate v-model="currentReview?.rating" disabled text-color="#ff9900" />
+          <el-rate :model-value="currentReview?.rating ?? 0" disabled text-color="#ff9900" />
         </el-descriptions-item>
         <el-descriptions-item label="规格">
           {{ currentReview?.sku_specs || '-' }}
